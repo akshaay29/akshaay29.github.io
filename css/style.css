@@ -636,3 +636,5 @@ body.qv-lock { overflow: hidden; }
   .qv-grid { grid-template-columns: 1fr; }
   .qv-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+.edu-course { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.edu-course span { font-size: .76rem; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }

@@ -545,7 +545,7 @@ live: <a href="https://examops-amber.vercel.app" target="_blank" rel="noopener">
       skills: () => Object.entries(SKILLS).map(([k, v]) =>
         `<span style="color:${v.c}">${({ lang: "languages", fw: "frameworks", ai: "ai/ml", db: "databases", ops: "devops", sec: "security" })[k].padEnd(11)}</span> ${v.items.join(", ")}`).join("\n"),
       education: () => `<b>Shri Ramdeobaba College of Engineering and Management</b>, Nagpur
-B.Tech in Computer Science (Cyber Security) · 2023 — 2027 · CGPA <span class="c-green">7.62</span>/10
+B.Tech in Computer Science (Cyber Security) · 2023 — 2027
 Coursework: DSA, Algorithms, DBMS, OS, Computer Networks, OOP, Cryptography`,
       achievements: () => `<span class="c-yellow">⚡</span> LeetCode: peak rating <b>1595</b> (global rank 10,765)
 <span class="c-yellow">★★</span> CodeChef: 2-star, rating <b>1430</b>, global rank 1532 in Starters 226, 38+ contests
