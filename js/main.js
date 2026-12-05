@@ -197,7 +197,9 @@
       "Real-time backend engineer",
       "LangGraph · FastAPI · Redis",
       "Full-stack product builder",
-      "Cyber Security undergrad",
+      "Software Developer",
+      "AI Developer",
+      "Backend Developer",
     ];
     if (reduceMotion) { el.textContent = roles[0]; return; }
     let r = 0, i = 0, del = false;
@@ -525,7 +527,7 @@ B.Tech CSE (Cyber Security) student in Nagpur, India. I build real-time AI backe
       about: () => `I build systems where correctness <i>and</i> latency matter:
 WebSocket backends, LangGraph state machines, Redis pipelines,
 and full-stack products, all guarded by tests before they ship.`,
-      experience: () => `<span class="c-cyan">CyberSmithSecure</span> · AI Developer Intern · <span class="muted">Jun 2026 — present</span>
+      experience: () => `<span class="c-cyan">CyberSmithSecure</span> · AI Developer Intern · <span class="muted">Jun 2026 — Dec 2026</span>
 Project: HIE (Human Intelligence Engine), an AI tutor
   <span class="c-green">✓</span> FastAPI WebSocket layer, JWT middleware, 7-state LangGraph tutor
   <span class="c-green">✓</span> Redis engagement pipeline (5s windows) + Cognitive Engagement Score
