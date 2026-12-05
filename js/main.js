@@ -193,13 +193,9 @@
   (function typed() {
     const el = $("#typed");
     const roles = [
-      "AI Developer Intern @ CyberSmithSecure",
-      "Real-time backend engineer",
-      "LangGraph · FastAPI · Redis",
-      "Full-stack product builder",
-      "Software Developer",
       "AI Developer",
       "Backend Developer",
+      "Software Developer",
     ];
     if (reduceMotion) { el.textContent = roles[0]; return; }
     let r = 0, i = 0, del = false;
@@ -522,8 +518,11 @@
   <span class="accent">theme</span>         toggle light / dark
   <span class="accent">goto</span> &lt;section&gt; scroll to a section
   <span class="accent">clear</span>         clear the screen`,
-      whoami: () => `<span class="c-pink">Akshay Gupta</span> — AI Developer Intern @ CyberSmithSecure.
-B.Tech CSE (Cyber Security) student in Nagpur, India. I build real-time AI backends.`,
+      whoami: () => `<span class="c-pink">Akshay Gupta</span> — Software, AI &amp; Backend Developer.
+Previously AI Developer Intern @ CyberSmithSecure (Jun–Dec 2026), where I built
+the real-time backend of HIE, an adaptive AI tutor.
+B.Tech CSE (Cyber Security), Nagpur, India · graduating 2027.
+<span class="c-green">● open to work</span>: Software, AI &amp; Backend Developer roles. Type <span class="accent">contact</span>.`,
       about: () => `I build systems where correctness <i>and</i> latency matter:
 WebSocket backends, LangGraph state machines, Redis pipelines,
 and full-stack products, all guarded by tests before they ship.`,
@@ -557,11 +556,11 @@ github    <a href="https://github.com/akshaay29" target="_blank" rel="noopener">
       neofetch: () => `<span class="accent">   ▄▀▀▄ ▄▀▀▀</span>   <span class="c-pink">akshay</span>@<span class="c-pink">portfolio</span>
 <span class="accent">  █▄▄█ █ ▀█</span>   ──────────────────
 <span class="accent">  █  █ ▀▄▄▀</span>   <span class="c-cyan">OS</span>      Human v21 (Nagpur build)
-               <span class="c-cyan">Role</span>    AI Developer Intern
+               <span class="c-cyan">Role</span>    Software · AI · Backend Developer
                <span class="c-cyan">Shell</span>   python / typescript
                <span class="c-cyan">Uptime</span>  300+ tests passing
                <span class="c-cyan">Memory</span>  Redis (5s windows)
-               <span class="c-cyan">Status</span>  <span class="c-green">open to opportunities</span>`,
+               <span class="c-cyan">Status</span>  <span class="c-green">open to work · hiring? type contact</span>`,
       theme: (a) => {
         const t = a[0] === "light" || a[0] === "dark" ? a[0] : root.dataset.theme === "dark" ? "light" : "dark";
         setTheme(t); return `theme set to <span class="accent">${t}</span>`;
