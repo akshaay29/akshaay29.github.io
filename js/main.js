@@ -380,6 +380,88 @@
     update();
   })();
 
+  /* ---------------- Match score demo (CareerLaunch) ---------------- */
+  (function matchScore() {
+    // Simplified from careerlaunch api/app/modules/matching/scoring.py:
+    // skills 70 pts (overlap with a 6-skill listing, so no short-list shrink), text 30 pts,
+    // +10 level fit when the job's stated minimum is within the student's bucket (Fresher = 0 years),
+    // -5 per year above it (max -15). Result clamped to 0..100.
+    const SKILLS = ["Python", "FastAPI", "PostgreSQL", "Docker", "Redis", "Git"];
+    const W_SKILL = 70, W_TEXT = 30, LEVEL_BONUS = 10, PEN_YEAR = 5, PEN_MAX = 15;
+    const state = { have: new Set(["Python", "FastAPI", "PostgreSQL"]), text: 60, years: 0 };
+    const wrap = $("#mmSkills"), textIn = $("#mmText"), textOut = $("#mmTextOut");
+    const scoreEl = $("#mmScore"), verdict = $("#mmVerdict"), rows = $("#mmRows");
+    const barS = $("#mmBarS"), barT = $("#mmBarT"), barB = $("#mmBarB");
+
+    wrap.innerHTML = SKILLS.map((s) => `<button type="button" class="mm-skill" data-s="${s}" aria-pressed="false">${s}</button>`).join("");
+    const btns = $$(".mm-skill", wrap);
+    btns.forEach((b) => b.addEventListener("click", () => {
+      const s = b.dataset.s;
+      state.have.has(s) ? state.have.delete(s) : state.have.add(s);
+      render();
+    }));
+    textIn.addEventListener("input", () => { state.text = +textIn.value; render(); });
+    $$("#mmExp .seg-btn").forEach((b) => b.addEventListener("click", () => {
+      state.years = +b.dataset.y;
+      $$("#mmExp .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+      render();
+    }));
+    $("#mmReset").addEventListener("click", () => {
+      state.have = new Set(["Python", "FastAPI", "PostgreSQL"]); state.text = 60; state.years = 0;
+      textIn.value = 60;
+      $$("#mmExp .seg-btn").forEach((x) => x.classList.toggle("active", +x.dataset.y === 0));
+      render();
+    });
+
+    let shown = 0, raf;
+    function countTo(target) {
+      cancelAnimationFrame(raf);
+      if (reduceMotion) { shown = target; scoreEl.textContent = target; return; }
+      const from = shown, t0 = performance.now(), dur = 380;
+      (function f(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        shown = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+        scoreEl.textContent = shown;
+        if (p < 1) raf = requestAnimationFrame(f);
+      })(t0);
+    }
+
+    function render() {
+      btns.forEach((b) => b.setAttribute("aria-pressed", state.have.has(b.dataset.s)));
+      textIn.style.setProperty("--v", state.text + "%");
+      textOut.textContent = state.text + "%";
+      const matched = SKILLS.filter((s) => state.have.has(s)).length;
+      const skillPts = (matched / SKILLS.length) * W_SKILL;
+      const textPts = (state.text / 100) * W_TEXT;
+      const base = Math.min(100, Math.max(0, Math.floor(skillPts + textPts + 0.5)));
+      const bonus = base > 0 && state.years === 0 ? LEVEL_BONUS : 0;
+      const penalty = Math.min(PEN_MAX, PEN_YEAR * state.years);
+      const total = Math.max(0, Math.min(100, base + bonus - penalty));
+
+      countTo(total);
+      const label = total >= 75 ? "strong match" : total >= 50 ? "worth a look" : total >= 25 ? "weak match" : "poor match";
+      verdict.textContent = label;
+      verdict.style.color = total >= 75 ? "var(--ok)" : total >= 50 ? "var(--warn)" : "var(--danger)";
+      verdict.style.borderColor = "currentColor";
+      // Bar segments always sum to the final score: the penalty is taken off the bonus first, then text, then skills.
+      let [bs, bt, bb] = [skillPts, textPts, bonus], pen = penalty;
+      const take = (v) => { const d = Math.min(v, pen); pen -= d; return v - d; };
+      bb = take(bb); bt = take(bt); bs = take(bs);
+      const over = Math.max(0, bs + bt + bb - 100);
+      bb = Math.max(0, bb - over);
+      barS.style.width = bs + "%"; barT.style.width = bt + "%"; barB.style.width = bb + "%";
+
+      const missing = SKILLS.filter((s) => !state.have.has(s));
+      const sign = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0");
+      rows.innerHTML = `
+        <li><span class="k">Skills<small>${matched} of ${SKILLS.length} matched${missing.length ? " · missing " + missing.join(", ") : " · nothing missing"}</small></span><span class="v">${skillPts.toFixed(1)} / ${W_SKILL}</span></li>
+        <li><span class="k">Title &amp; description<small>trigram + keyword coverage</small></span><span class="v">${textPts.toFixed(1)} / ${W_TEXT}</span></li>
+        <li><span class="k">Level fit<small>${bonus ? "job is open to freshers" : "job asks for more than Fresher"}</small></span><span class="v ${bonus ? "pos" : ""}">${sign(bonus)}</span></li>
+        <li><span class="k">Experience gap<small>5 points per year above your level</small></span><span class="v ${penalty ? "neg" : ""}">${sign(-penalty)}</span></li>`;
+    }
+    render();
+  })();
+
   /* ---------------- Seating demo ---------------- */
   (function seating() {
     const branches = [
@@ -462,8 +544,8 @@
     lang: { c: "#a78bfa", items: ["Python", "TypeScript", "JavaScript", "C++", "SQL", "HTML/CSS"] },
     fw: { c: "#22d3ee", items: ["React", "Next.js", "Vite", "Node.js", "Express.js", "FastAPI", "Uvicorn", "REST APIs", "WebSockets", "Tailwind CSS"] },
     ai: { c: "#f472b6", items: ["LangGraph", "Google Gemini API", "RAG", "FAISS", "LLM Integration", "Prompt Engineering"] },
-    db: { c: "#34d399", items: ["PostgreSQL", "Redis", "Prisma ORM"] },
-    ops: { c: "#fbbf24", items: ["Git", "GitHub", "Docker", "CI/CD (GitHub Actions)", "pytest", "Vercel", "Render", "Railway"] },
+    db: { c: "#34d399", items: ["PostgreSQL", "Redis", "Prisma ORM", "Supabase"] },
+    ops: { c: "#fbbf24", items: ["Git", "GitHub", "Docker", "CI/CD (GitHub Actions)", "pytest", "Vercel", "Render", "Railway", "Playwright"] },
     sec: { c: "#f87171", items: ["JWT Authentication", "Bcrypt", "CORS", "Environment Management"] },
   };
   (function skills() {
@@ -533,13 +615,16 @@ Project: HIE (Human Intelligence Engine), an AI tutor
   <span class="c-green">✓</span> Intervention rules: cooldowns, caps, fatigue-once, teach-back guard
   <span class="c-green">✓</span> Reconnect-resilient sessions, Redis pub/sub bridge
   <span class="c-green">✓</span> 300+ tests · 20+ reviewed PRs · 50 concurrent sessions, 0 drops`,
-      projects: () => `<span class="c-yellow">[P/01]</span> <b>ExamOps</b>: digital examination management platform
+      projects: () => `<span class="c-yellow">[P/01]</span> <b>CareerLaunch</b>: job feed &amp; tracker for Indian freshers <span class="muted">(flagship)</span>
+       Python · FastAPI · Postgres · Supabase · Next.js 16 · Playwright
+       639 career boards + LinkedIn, explainable Match Score, kanban tracker
+<span class="c-yellow">[P/02]</span> <b>ExamOps</b>: digital examination management platform
        TS · React 18 · Express · PostgreSQL · Prisma
        JWT + magic-link/OTP auth, graph-colouring seating, QR attendance
-<span class="c-yellow">[P/02]</span> <b>AgentTube AI</b>: video summarisation &amp; RAG chatbot
+<span class="c-yellow">[P/03]</span> <b>AgentTube AI</b>: video summarisation &amp; RAG chatbot
        React · Vite · FastAPI · Gemini · FAISS
        multi-tier transcript pipeline, Hindi/English, streaming answers
-live: <a href="https://examops-amber.vercel.app" target="_blank" rel="noopener">examops</a> · <a href="https://agentube-ai.vercel.app/" target="_blank" rel="noopener">agentube</a>   <span class="muted">→ try </span><span class="accent">goto projects</span>`,
+live: <a href="https://getcareerlaunch.vercel.app" target="_blank" rel="noopener">careerlaunch</a> · <a href="https://examops-amber.vercel.app" target="_blank" rel="noopener">examops</a> · <a href="https://agentube-ai.vercel.app/" target="_blank" rel="noopener">agentube</a>   <span class="muted">→ try </span><span class="accent">goto projects</span>`,
       tldr: () => { setTimeout(() => window.__openQuick(), 150); return `opening recruiter quick view…`; },
       skills: () => Object.entries(SKILLS).map(([k, v]) =>
         `<span style="color:${v.c}">${({ lang: "languages", fw: "frameworks", ai: "ai/ml", db: "databases", ops: "devops", sec: "security" })[k].padEnd(11)}</span> ${v.items.join(", ")}`).join("\n"),

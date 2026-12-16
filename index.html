@@ -85,8 +85,8 @@
     <!-- ============ MARQUEE ============ -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>LangGraph</span><i>✦</i><span>Redis</span><i>✦</i><span>WebSockets</span><i>✦</i><span>TypeScript</span><i>✦</i><span>React</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Gemini API</span><i>✦</i><span>RAG · FAISS</span><i>✦</i><span>Docker</span><i>✦</i>
-        <span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>LangGraph</span><i>✦</i><span>Redis</span><i>✦</i><span>WebSockets</span><i>✦</i><span>TypeScript</span><i>✦</i><span>React</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Gemini API</span><i>✦</i><span>RAG · FAISS</span><i>✦</i><span>Docker</span><i>✦</i>
+        <span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>LangGraph</span><i>✦</i><span>Redis</span><i>✦</i><span>WebSockets</span><i>✦</i><span>TypeScript</span><i>✦</i><span>React</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Gemini API</span><i>✦</i><span>RAG · FAISS</span><i>✦</i><span>Next.js</span><i>✦</i><span>Supabase</span><i>✦</i><span>Docker</span><i>✦</i>
+        <span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>LangGraph</span><i>✦</i><span>Redis</span><i>✦</i><span>WebSockets</span><i>✦</i><span>TypeScript</span><i>✦</i><span>React</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Gemini API</span><i>✦</i><span>RAG · FAISS</span><i>✦</i><span>Next.js</span><i>✦</i><span>Supabase</span><i>✦</i><span>Docker</span><i>✦</i>
       </div>
     </div>
 
@@ -104,7 +104,8 @@
           <p>The work sat where correctness and latency collide: a LangGraph tutor that has to survive dropped connections,
             an engagement score that keeps working when signals go missing, and intervention rules that answer from Redis
             alone so they never wait on the LLM.</p>
-          <p>Outside work I've shipped <strong>ExamOps</strong>, an exam platform with a graph-colouring seating planner, and
+          <p>Outside work I've shipped <strong>CareerLaunch</strong>, a job feed that ranks listings against your resume,
+            <strong>ExamOps</strong>, an exam platform with a graph-colouring seating planner, and
             <strong>AgentTube AI</strong>, a RAG chatbot over YouTube videos. My security training shows in how I build:
             auth, validation and failure modes come first, not last. Now I'm looking for my next team.</p>
           <div class="about-tags">
@@ -224,9 +225,48 @@
       </div>
 
       <div class="projects">
+        <article class="card project project-featured reveal spotlight">
+          <div class="project-top">
+            <span class="project-num mono">P/01 · Flagship</span>
+            <span class="chip chip-live"><span class="pulse"></span>Live · v1.0.12</span>
+          </div>
+          <div class="feat-grid">
+            <div class="feat-main">
+              <h3>CareerLaunch</h3>
+              <p class="project-tag">Job feed &amp; application tracker for Indian freshers</p>
+              <ul class="project-points">
+                <li><b>One ranked feed from many sources:</b> LinkedIn (via Apify, on the user's own key), <b>639 company career boards</b> (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) and remote-job boards, with the same job from two sources merged into one.</li>
+                <li><b>Explainable Match Score (0–100):</b> a pure, deterministic, versioned function of resume skills, preferences and experience level, with a "Why this score" breakdown. Fresher-aware filters: experience, graduation batch, city aliases.</li>
+                <li><b>Kanban tracker &amp; dashboard</b> for applications, plus email/Google sign-in, resume storage and full account deletion.</li>
+                <li><b>Engineered like a product:</b> FastAPI modular monolith with import-linter-enforced boundaries, ports &amp; adapters, Postgres row-level security on every table, and a durable job outbox so background work survives a sleeping free-tier host.</li>
+              </ul>
+              <div class="chips"><span>Python</span><span>FastAPI</span><span>SQLAlchemy</span><span>PostgreSQL</span><span>Supabase</span><span>Procrastinate</span><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>Tailwind</span><span>Playwright</span><span>GitHub Actions</span></div>
+              <div class="project-links">
+                <a href="https://getcareerlaunch.vercel.app" target="_blank" rel="noopener" class="link-arrow">Live site ↗</a>
+                <a href="https://github.com/akshaay29/careerlaunch" target="_blank" rel="noopener" class="link-arrow">Source ↗</a>
+                <a href="#matchdemo" class="link-arrow">Try the Match Score ↓</a>
+              </div>
+            </div>
+            <div class="feat-side">
+              <div class="feat-stats">
+                <div><b data-count="232">0</b><span>commits</span></div>
+                <div><b data-count="13">0</b><span>tagged releases</span></div>
+                <div><b data-count="639">0</b><span>career boards indexed</span></div>
+                <div><b data-count="82">0</b><span>Playwright E2E tests passed on the live site</span></div>
+              </div>
+              <ol class="feat-flow" aria-label="How CareerLaunch works">
+                <li><i>1</i><div><b>Collect</b><span>LinkedIn · career boards · remote boards</span></div></li>
+                <li><i>2</i><div><b>Clean &amp; merge</b><span>fresher filter, dedupe, city aliases</span></div></li>
+                <li><i>3</i><div><b>Score</b><span>skills + text fit vs your resume</span></div></li>
+                <li><i>4</i><div><b>Track</b><span>save, kanban, notes, deadlines</span></div></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
         <article class="card project reveal tilt spotlight">
           <div class="project-top">
-            <span class="project-num mono">P/01</span>
+            <span class="project-num mono">P/02</span>
             <span class="chip chip-live"><span class="pulse"></span>Live</span>
           </div>
           <h3>ExamOps</h3>
@@ -245,7 +285,7 @@
 
         <article class="card project reveal tilt spotlight">
           <div class="project-top">
-            <span class="project-num mono">P/02</span>
+            <span class="project-num mono">P/03</span>
             <span class="chip chip-live"><span class="pulse"></span>Live</span>
           </div>
           <h3>AgentTube AI</h3>
@@ -261,6 +301,46 @@
             <a href="https://github.com/akshaay29/yt-video-summarizer" target="_blank" rel="noopener" class="link-arrow">Source ↗</a>
           </div>
         </article>
+      </div>
+
+      <!-- Match score demo -->
+      <div class="card demo reveal" id="matchdemo">
+        <div class="demo-head">
+          <div>
+            <span class="eyebrow">Interactive concept demo · CareerLaunch</span>
+            <h3>How the Match Score works</h3>
+            <p class="muted small">Tap the skills <b>you</b> have for this sample job, then change the title fit and the experience it asks for. The real scorer is a pure function: 70 points for skill overlap, 30 for text similarity, +10 when the job fits your level, and −5 per year of experience above it (max −15). This demo simplifies the full formula
+              (<a class="link-arrow" href="https://github.com/akshaay29/careerlaunch/blob/main/api/app/modules/matching/scoring.py" target="_blank" rel="noopener">read scoring.py ↗</a>).</p>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="mmReset">↺ Reset</button>
+        </div>
+        <div class="mm-grid">
+          <div class="mm-job">
+            <div class="mm-job-head">
+              <b>Backend Developer (Fresher)</b>
+              <span class="muted small">Sample listing · asks for these 6 skills</span>
+            </div>
+            <div class="mm-skills" id="mmSkills" role="group" aria-label="Skills you have"></div>
+            <div class="mm-ctrl">
+              <label for="mmText">Title &amp; description fit <output id="mmTextOut">60%</output></label>
+              <input type="range" id="mmText" min="0" max="100" value="60" />
+            </div>
+            <div class="mm-ctrl">
+              <span class="mm-label">Experience the job asks for <span class="muted small">(you: Fresher)</span></span>
+              <div class="seg" role="group" aria-label="Experience asked" id="mmExp">
+                <button class="seg-btn active" data-y="0">Fresher</button>
+                <button class="seg-btn" data-y="1">1 yr</button>
+                <button class="seg-btn" data-y="2">2 yrs</button>
+                <button class="seg-btn" data-y="3">3 yrs</button>
+              </div>
+            </div>
+          </div>
+          <div class="mm-out">
+            <div class="mm-score"><b id="mmScore">0</b><span id="mmVerdict">—</span></div>
+            <div class="mm-bar" aria-hidden="true"><i class="s" id="mmBarS"></i><i class="t" id="mmBarT"></i><i class="b" id="mmBarB"></i></div>
+            <ul class="mm-rows" id="mmRows"></ul>
+          </div>
+        </div>
       </div>
 
       <!-- Seating demo -->
@@ -399,7 +479,7 @@
           <ul>
             <li>Built the <b>real-time backend</b> for an AI tutor: FastAPI WebSockets, JWT, 7-state LangGraph machine</li>
             <li><b>300+ tests</b>, 20+ reviewed PRs; load-tested <b>50 concurrent sessions, 0 drops</b></li>
-            <li>Shipped <b>2 live full-stack products</b>: ExamOps &amp; AgentTube AI (RAG)</li>
+            <li>Shipped <b>3 live full-stack products</b>: CareerLaunch (232 commits, 13 releases), ExamOps &amp; AgentTube AI (RAG)</li>
             <li>LeetCode <b>1595</b> peak · CodeChef <b>2★</b> · SIH 2025 college finalist</li>
           </ul>
         </div>
@@ -408,6 +488,7 @@
           <div class="chips"><span>Python</span><span>FastAPI</span><span>LangGraph</span><span>Redis</span><span>WebSockets</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Prisma</span><span>Docker</span><span>pytest</span></div>
           <h4 class="qv-h4b">Live work</h4>
           <div class="qv-links">
+            <a href="https://getcareerlaunch.vercel.app" target="_blank" rel="noopener" class="link-arrow">CareerLaunch ↗</a>
             <a href="https://examops-amber.vercel.app" target="_blank" rel="noopener" class="link-arrow">ExamOps ↗</a>
             <a href="https://agentube-ai.vercel.app/" target="_blank" rel="noopener" class="link-arrow">AgentTube AI ↗</a>
             <a href="https://github.com/akshaay29" target="_blank" rel="noopener" class="link-arrow">GitHub ↗</a>
