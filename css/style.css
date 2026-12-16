@@ -700,3 +700,4 @@ body.qv-lock { overflow: hidden; }
 }
 .link-arrow { white-space: nowrap; }
 .project-links { flex-wrap: wrap; row-gap: 10px; }
+[hidden] { display: none !important; }

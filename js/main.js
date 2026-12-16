@@ -9,10 +9,40 @@
   const root = document.documentElement;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const SITE = window.SITE; // js/config.js: everything that changes as the career moves
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
   };
+
+  /* ---------------- Hydrate from config ---------------- */
+  const A = SITE.availability;
+  const avail = (k) => (A.open ? A[k] : (A.closed || {})[k]) || "";
+  (function hydrate() {
+    const badgeText = avail("badge");
+    if (badgeText) { $("#availBadgeText").textContent = badgeText; $("#availBadge").hidden = false; }
+    const st = avail("status");
+    if (st) { $("#qvStatusText").textContent = st; $("#qvStatus").hidden = false; }
+    $("#contactLead").textContent = avail("contact");
+    $("#qvRole").textContent = [SITE.headline, SITE.previously, SITE.education].filter(Boolean).join(" · ");
+    $("#nowList").innerHTML = SITE.now.filter((n) => !n.whenOpen || A.open).map((n) => `<li><span class="dot ${esc(n.tone || "")}"></span>${esc(n.text)}</li>`).join("");
+
+    const { leetcode: lc, codechef: cc } = SITE.competitive;
+    $("#lcPeak").dataset.count = lc.peak;
+    $("#lcRank").textContent = `Global rank ${lc.rank}`;
+    $("#ccRating").dataset.count = cc.rating;
+    $("#ccStars").textContent = "★".repeat(cc.stars);
+    $("#ccTitle").textContent = `CodeChef · ${cc.stars}-Star`;
+    $("#ccMeta").textContent = `Global rank ${cc.rank} · ${cc.contests} contests`;
+    $("#qvComp").innerHTML = `LeetCode <b>${esc(lc.peak)}</b> peak · CodeChef <b>${esc(cc.stars)}★</b> · SIH 2025 college finalist`;
+
+    const names = SITE.projects.map((p) => esc(p.name));
+    const list = names.length > 1 ? names.slice(0, -1).join(", ") + " &amp; " + names[names.length - 1] : names.join("");
+    $("#qvProjects").innerHTML = `Shipped <b>${names.length} live full-stack product${names.length === 1 ? "" : "s"}</b>: ${list}`;
+    $("#qvLinks").innerHTML = [...SITE.projects.map((p) => [p.name, p.url]), ["GitHub", SITE.github]]
+      .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="link-arrow">${esc(n)} ↗</a>`).join("");
+  })();
 
   /* ---------------- Toast ---------------- */
   const toastEl = $("#toast");
@@ -192,11 +222,7 @@
   /* ---------------- Typed roles ---------------- */
   (function typed() {
     const el = $("#typed");
-    const roles = [
-      "AI Developer",
-      "Backend Developer",
-      "Software Developer",
-    ];
+    const roles = SITE.roles;
     if (reduceMotion) { el.textContent = roles[0]; return; }
     let r = 0, i = 0, del = false;
     (function tick() {
@@ -540,14 +566,7 @@
   })();
 
   /* ---------------- Skills ---------------- */
-  const SKILLS = {
-    lang: { c: "#a78bfa", items: ["Python", "TypeScript", "JavaScript", "C++", "SQL", "HTML/CSS"] },
-    fw: { c: "#22d3ee", items: ["React", "Next.js", "Vite", "Node.js", "Express.js", "FastAPI", "Uvicorn", "REST APIs", "WebSockets", "Tailwind CSS"] },
-    ai: { c: "#f472b6", items: ["LangGraph", "Google Gemini API", "RAG", "FAISS", "LLM Integration", "Prompt Engineering"] },
-    db: { c: "#34d399", items: ["PostgreSQL", "Redis", "Prisma ORM", "Supabase"] },
-    ops: { c: "#fbbf24", items: ["Git", "GitHub", "Docker", "CI/CD (GitHub Actions)", "pytest", "Vercel", "Render", "Railway", "Playwright"] },
-    sec: { c: "#f87171", items: ["JWT Authentication", "Bcrypt", "CORS", "Environment Management"] },
-  };
+  const SKILLS = SITE.skills;
   (function skills() {
     const cloud = $("#skillsCloud");
     cloud.innerHTML = Object.entries(SKILLS).flatMap(([cat, { c, items }]) =>
@@ -581,7 +600,6 @@
     const out = $("#termOut"), input = $("#termIn"), body = $("#termBody");
     const history = [];
     let hIdx = 0;
-    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const P = `<span class="c-green">akshay@portfolio</span><span class="muted">:</span><span class="accent">~</span>$`;
 
     const cmds = {
@@ -600,11 +618,15 @@
   <span class="accent">theme</span>         toggle light / dark
   <span class="accent">goto</span> &lt;section&gt; scroll to a section
   <span class="accent">clear</span>         clear the screen`,
-      whoami: () => `<span class="c-pink">Akshay Gupta</span> — Software, AI &amp; Backend Developer.
-Previously AI Developer Intern @ CyberSmithSecure (Jun–Dec 2026), where I built
-the real-time backend of HIE, an adaptive AI tutor.
-B.Tech CSE (Cyber Security), Nagpur, India · graduating 2027.
-<span class="c-green">● open to work</span>: Software, AI &amp; Backend Developer roles. Type <span class="accent">contact</span>.`,
+      whoami: () => {
+        const w = avail("whoami");
+        return [
+          `<span class="c-pink">Akshay Gupta</span> — ${esc(SITE.headline)}`,
+          SITE.previously && esc(SITE.previously),
+          SITE.education && `${esc(SITE.education)} · Nagpur, India`,
+          w && `<span class="c-green">● ${esc(w)}</span> Type <span class="accent">contact</span>.`,
+        ].filter(Boolean).join("\n");
+      },
       about: () => `I build systems where correctness <i>and</i> latency matter:
 WebSocket backends, LangGraph state machines, Redis pipelines,
 and full-stack products, all guarded by tests before they ship.`,
@@ -615,25 +637,19 @@ Project: HIE (Human Intelligence Engine), an AI tutor
   <span class="c-green">✓</span> Intervention rules: cooldowns, caps, fatigue-once, teach-back guard
   <span class="c-green">✓</span> Reconnect-resilient sessions, Redis pub/sub bridge
   <span class="c-green">✓</span> 300+ tests · 20+ reviewed PRs · 50 concurrent sessions, 0 drops`,
-      projects: () => `<span class="c-yellow">[P/01]</span> <b>CareerLaunch</b>: job feed &amp; tracker for Indian freshers <span class="muted">(flagship)</span>
-       Python · FastAPI · Postgres · Supabase · Next.js 16 · Playwright
-       639 career boards + LinkedIn, explainable Match Score, kanban tracker
-<span class="c-yellow">[P/02]</span> <b>ExamOps</b>: digital examination management platform
-       TS · React 18 · Express · PostgreSQL · Prisma
-       JWT + magic-link/OTP auth, graph-colouring seating, QR attendance
-<span class="c-yellow">[P/03]</span> <b>AgentTube AI</b>: video summarisation &amp; RAG chatbot
-       React · Vite · FastAPI · Gemini · FAISS
-       multi-tier transcript pipeline, Hindi/English, streaming answers
-live: <a href="https://getcareerlaunch.vercel.app" target="_blank" rel="noopener">careerlaunch</a> · <a href="https://examops-amber.vercel.app" target="_blank" rel="noopener">examops</a> · <a href="https://agentube-ai.vercel.app/" target="_blank" rel="noopener">agentube</a>   <span class="muted">→ try </span><span class="accent">goto projects</span>`,
+      projects: () => SITE.projects.map((p, i) =>
+        `<span class="c-yellow">[P/${String(i + 1).padStart(2, "0")}]</span> <b>${esc(p.name)}</b>: ${esc(p.tagline)}\n       ${esc(p.stack)}\n       ${esc(p.summary)}`).join("\n") +
+        `\nlive: ` + SITE.projects.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>`).join(" · ") +
+        `   <span class="muted">→ try </span><span class="accent">goto projects</span>`,
       tldr: () => { setTimeout(() => window.__openQuick(), 150); return `opening recruiter quick view…`; },
       skills: () => Object.entries(SKILLS).map(([k, v]) =>
-        `<span style="color:${v.c}">${({ lang: "languages", fw: "frameworks", ai: "ai/ml", db: "databases", ops: "devops", sec: "security" })[k].padEnd(11)}</span> ${v.items.join(", ")}`).join("\n"),
+        `<span style="color:${v.c}">${v.label.padEnd(11)}</span> ${v.items.join(", ")}`).join("\n"),
       education: () => `<b>Shri Ramdeobaba College of Engineering and Management</b>, Nagpur
 B.Tech in Computer Science (Cyber Security) · 2023 — 2027
 Coursework: DSA, Algorithms, DBMS, OS, Computer Networks, OOP, Cryptography`,
-      achievements: () => `<span class="c-yellow">⚡</span> LeetCode: peak rating <b>1595</b> (global rank 10,765)
-<span class="c-yellow">★★</span> CodeChef: 2-star, rating <b>1430</b>, global rank 1532 in Starters 226, 38+ contests
-<span class="c-yellow">🏁</span> Smart India Hackathon 2025: college finalist (traffic simulation)`,
+      achievements: () => { const { leetcode: lc, codechef: cc } = SITE.competitive; return `<span class="c-yellow">⚡</span> LeetCode: peak rating <b>${esc(lc.peak)}</b> (global rank ${esc(lc.rank)})
+<span class="c-yellow">★★</span> CodeChef: ${esc(cc.stars)}-star, rating <b>${esc(cc.rating)}</b>, global rank ${esc(cc.rank)}, ${esc(cc.contests)} contests
+<span class="c-yellow">🏁</span> Smart India Hackathon 2025: college finalist (traffic simulation)`; },
       contact: () => `email     <a href="mailto:${EMAIL}">${EMAIL}</a>
 linkedin  <a href="https://www.linkedin.com/in/akshaygupta2905" target="_blank" rel="noopener">linkedin.com/in/akshaygupta2905</a>
 github    <a href="https://github.com/akshaay29" target="_blank" rel="noopener">github.com/akshaay29</a>`,
@@ -645,7 +661,7 @@ github    <a href="https://github.com/akshaay29" target="_blank" rel="noopener">
                <span class="c-cyan">Shell</span>   python / typescript
                <span class="c-cyan">Uptime</span>  300+ tests passing
                <span class="c-cyan">Memory</span>  Redis (5s windows)
-               <span class="c-cyan">Status</span>  <span class="c-green">open to work · hiring? type contact</span>`,
+               <span class="c-cyan">Status</span>  <span class="c-green">${esc(avail("terminal"))}</span>`,
       theme: (a) => {
         const t = a[0] === "light" || a[0] === "dark" ? a[0] : root.dataset.theme === "dark" ? "light" : "dark";
         setTheme(t); return `theme set to <span class="accent">${t}</span>`;
